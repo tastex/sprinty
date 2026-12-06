@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Спринты">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12161d">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="preload" href="fonts/unbounded-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -23,31 +23,30 @@
 @font-face{font-family:"Golos Text";font-weight:400 600;font-display:swap;src:url(fonts/golos-latext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4}
 </style>
 <style>
-/* Same family as Термограф: paper, violet ink, Unbounded numbers, Golos text, pill controls.
-   Layout: brand · header (sprint % big, today/yesterday on the right) · day strip as a chart · tabs День / Журнал / Итоги */
+/* Same family as Термограф: white/black paper (matches the iOS status bar), teal for done, coral for missed, Unbounded numbers, Golos text, pill controls.
+   Layout: header (sprint name big, yesterday/today on the right) · day strip as a chart · tabs День / Журнал / Итоги */
 :root{
-  --paper:#f3f5f7;--paper-2:#e6ebef;--grid:#c9d3dc;--grid-strong:#9fb0bf;
-  --ink:#5b3fc4;--ink-soft:rgba(91,63,196,.13);--fg:#1d2430;--muted:#5f6b7a;--future:rgba(29,36,48,.045);
-  --hot:#c2482a;--hot-soft:rgba(194,72,42,.12);--warn:#8a5a00;--warn-bg:#fff3d6;
+  --paper:#ffffff;--paper-2:#f1f2f4;--grid:#e6e8eb;--grid-strong:#c4c8ce;
+  --ink:#0b7f6e;--ink-soft:rgba(11,127,110,.12);--fg:#16181c;--muted:#6b7079;--future:rgba(22,24,28,.035);
+  --hot:#e5484d;--hot-soft:rgba(229,72,77,.12);--warn:#8a5a00;--warn-bg:#fff4d9;
   --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
   --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
   /* type scale: 64 hero · 28 numbers · 16 text · 13 labels */
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#12161d;--paper-2:#1a2029;--grid:#262e3a;--grid-strong:#3a4554;
-  --ink:#a891ff;--ink-soft:rgba(168,145,255,.16);--fg:#e7ebf1;--muted:#8e99a8;--future:rgba(255,255,255,.035);
-  --hot:#ff8a66;--hot-soft:rgba(255,138,102,.14);--warn:#f2c46b;--warn-bg:#2d2412;color-scheme:dark}}
+  --paper:#000000;--paper-2:#1c1c1e;--grid:#26272b;--grid-strong:#3a3c41;
+  --ink:#3dd6be;--ink-soft:rgba(61,214,190,.16);--fg:#f2f3f5;--muted:#8e929a;--future:rgba(255,255,255,.04);
+  --hot:#ff6b6b;--hot-soft:rgba(255,107,107,.14);--warn:#f2c46b;--warn-bg:#2a2210;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#12161d;--paper-2:#1a2029;--grid:#262e3a;--grid-strong:#3a4554;
-  --ink:#a891ff;--ink-soft:rgba(168,145,255,.16);--fg:#e7ebf1;--muted:#8e99a8;--future:rgba(255,255,255,.035);
-  --hot:#ff8a66;--hot-soft:rgba(255,138,102,.14);--warn:#f2c46b;--warn-bg:#2d2412;color-scheme:dark}
+  --paper:#000000;--paper-2:#1c1c1e;--grid:#26272b;--grid-strong:#3a3c41;
+  --ink:#3dd6be;--ink-soft:rgba(61,214,190,.16);--fg:#f2f3f5;--muted:#8e929a;--future:rgba(255,255,255,.04);
+  --hot:#ff6b6b;--hot-soft:rgba(255,107,107,.14);--warn:#f2c46b;--warn-bg:#2a2210;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--fg);font:400 16px/1.45 var(--f-body);overflow-x:clip}
 .app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
   padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.brand{text-align:center;font:700 11px/12px var(--f-display);text-transform:uppercase;letter-spacing:.08em}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -72,14 +71,11 @@ h3{font:500 13px/1.2 var(--f-body);color:var(--muted);margin:0 0 8px}
 <body>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="app">
-<div class="brand" aria-hidden="true">спринты</div>
 
 <style>
-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:18px;row-gap:4px;align-items:end}
-.big{grid-row:1/3;font:700 64px/64px var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.big small{font:500 22px/1 var(--f-body);letter-spacing:0;margin-left:4px;color:var(--muted)}
-.tag{grid-column:2;grid-row:1;align-self:end;font:500 16px/22px var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{grid-column:2;grid-row:2;align-self:start;font:400 13px/18px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:18px;row-gap:4px;align-items:end}
+.big{grid-column:1/3;grid-row:1;font:700 36px/40px var(--f-display);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{grid-column:1/3;grid-row:2;align-self:start;font:400 13px/18px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col{grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end}
 .col span{font:500 13px/17px var(--f-body);color:var(--muted)}
 .col b{font:700 28px/32px var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -87,7 +83,7 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-ga
 .say{grid-column:1/-1;margin-top:6px;font:500 16px/20px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .say.hot{color:var(--hot)}
 .sample{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
-@media (max-width:420px){header{grid-template-columns:auto minmax(0,1fr) auto}.col.y{display:none}.big{font-size:52px;line-height:56px}}
+@media (max-width:420px){header{grid-template-columns:auto minmax(0,1fr) auto}.col.y{display:none}.big{font-size:30px;line-height:36px}}
 </style>
 <header id="head"></header>
 <div class="note sample" id="sample" hidden>Это пример заполненного спринта, чтобы было видно, как всё работает.<button data-a="clear">Начать с чистого листа</button></div>
@@ -167,7 +163,7 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-ga
 .av .n{font:700 28px/32px var(--f-display);color:var(--hot);letter-spacing:-.02em;text-align:center}
 .av b{font:500 16px/1.3 var(--f-body);display:block}.av small{font-size:13px;color:var(--muted)}
 .hist{display:grid;gap:10px;margin-bottom:22px}
-.hr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:13px}
+.hr{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:13px}
 .hr .b{height:10px;background:var(--paper-2);border-radius:5px;overflow:hidden}
 .hr .b i{display:block;height:100%;background:var(--ink);border-radius:5px}
 .hr.cur .b i{background:repeating-linear-gradient(-45deg,var(--ink) 0 5px,var(--ink-soft) 5px 9px)}
@@ -218,7 +214,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;color:var(--fg);backgro
 </form>
 </div>
 
-<script id="state" type="application/json">{"v":1,"rev":1,"sample":true,"len":7,"next":[{"id":"n1","t":"Составить план на январь","k":"once","n":1,"c":0}],"cycles":[{"id":"c1","start":"2026-11-17","len":7,"closed":true,"sum":{"p":58,"tot":6},"tasks":[]},{"id":"c2","start":"2026-11-24","len":7,"closed":true,"sum":{"p":66,"tot":6},"tasks":[]},{"id":"c3","start":"2026-12-01","len":7,"closed":false,"tasks":[{"id":"t1","t":"Зарядка 15 минут","k":"daily","n":1,"c":0,"m":{"2026-12-01":"d","2026-12-02":"d","2026-12-03":"m","2026-12-04":"d","2026-12-05":"m"}},{"id":"t2","t":"Читать 20 страниц","k":"daily","n":1,"c":0,"m":{"2026-12-01":"d","2026-12-02":"m","2026-12-03":"m","2026-12-04":"m","2026-12-05":"d"}},{"id":"t3","t":"Пробежка","k":"n","n":3,"c":0,"m":{"2026-12-01":"d","2026-12-02":"m","2026-12-03":"m","2026-12-04":"d","2026-12-05":"m"}},{"id":"t4","t":"Позвонить родителям","k":"once","n":1,"c":0,"m":{"2026-12-01":"m","2026-12-02":"m","2026-12-03":"d"}},{"id":"t5","t":"Разобрать почту","k":"once","n":1,"c":0,"m":{"2026-12-01":"m","2026-12-02":"d"}},{"id":"t6","t":"Записаться к стоматологу","k":"once","n":1,"c":2,"m":{"2026-12-01":"m","2026-12-02":"m","2026-12-03":"m","2026-12-04":"m","2026-12-05":"m"}}]}]}</script>
+<script id="state" type="application/json">{"v":1,"rev":1,"sample":true,"len":7,"next":[{"id":"n1","t":"Составить план на январь","k":"once","n":1,"c":0}],"cycles":[{"id":"c1","start":"2026-11-17","len":7,"closed":true,"sum":{"a":21,"b":36,"tot":6},"tasks":[]},{"id":"c2","start":"2026-11-24","len":7,"closed":true,"sum":{"a":24,"b":36,"tot":6},"tasks":[]},{"id":"c3","start":"2026-12-01","len":7,"closed":false,"tasks":[{"id":"t1","t":"Зарядка 15 минут","k":"daily","n":1,"c":0,"m":{"2026-12-01":"d","2026-12-02":"d","2026-12-03":"m","2026-12-04":"d","2026-12-05":"m"}},{"id":"t2","t":"Читать 20 страниц","k":"daily","n":1,"c":0,"m":{"2026-12-01":"d","2026-12-02":"m","2026-12-03":"m","2026-12-04":"m","2026-12-05":"d"}},{"id":"t3","t":"Пробежка","k":"n","n":3,"c":0,"m":{"2026-12-01":"d","2026-12-02":"m","2026-12-03":"m","2026-12-04":"d","2026-12-05":"m"}},{"id":"t4","t":"Позвонить родителям","k":"once","n":1,"c":0,"m":{"2026-12-01":"m","2026-12-02":"m","2026-12-03":"d"}},{"id":"t5","t":"Разобрать почту","k":"once","n":1,"c":0,"m":{"2026-12-01":"m","2026-12-02":"d"}},{"id":"t6","t":"Записаться к стоматологу","k":"once","n":1,"c":2,"m":{"2026-12-01":"m","2026-12-02":"m","2026-12-03":"m","2026-12-04":"m","2026-12-05":"m"}}]}]}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -255,6 +251,7 @@ const target=t=>t.k==='daily'?C.len:t.k==='n'?t.n:1;
 const tgt=(t,c)=>t.k==='daily'?c.len:t.k==='n'?t.n:1;
 const cnt=(t,v,before)=>Object.entries(t.m||{}).filter(([d,x])=>x===v&&(!before||d<before)).length;
 const complete=t=>t.k!=='daily'&&cnt(t,'d')>=target(t);
+function prog(c){let a=0,b=0;for(const t of c.tasks){const g=tgt(t,c);a+=Math.min(cnt(t,'d'),g);b+=g}return{a,b}}
 function pct(c){let a=0,b=0;for(const t of c.tasks){const g=tgt(t,c);a+=Math.min(cnt(t,'d'),g);b+=g}return b?Math.round(100*a/b):0}
 function kindTxt(t){const d=cnt(t,'d');return t.k==='daily'?`каждый день · ${d} из ${C.len}`:t.k==='n'?`${t.n} ${plural(t.n,'раз','раза','раз')} за спринт · ${d} из ${t.n}`:'один раз'}
 const carryTxt=t=>t.c?` · <span class="c">${t.c+1}-й спринт подряд</span>`:'';
@@ -273,8 +270,8 @@ function head(){
   const y=add(today,-1),inC=d=>d>=C.start&&d<=lastDay();
   const av=avoidList()[0];
   const say=over()?'Пора подвести итоги и начать следующий':av?`Дольше всего откладываешь: ${esc(av.t.t)}`:n?'Пока ничего не откладываешь':'Добавь дела на этот спринт';
-  $('head').innerHTML=`<div class="big">${pct(C)}<small>%</small></div>
-  <div class="tag">Спринт №${no}</div><div class="sub">${range(C.start,C.len)} · ${st}</div>
+  $('head').innerHTML=`<div class="big">Спринт ${no}</div>
+  <div class="sub">${range(C.start,C.len)} · ${st}</div>
   <div class="col y"><span>Вчера</span><b>${inC(y)?dayDone(y):'—'}<small>${inC(y)?'/'+n:''}</small></b></div>
   <div class="col"><span>Сегодня</span><b>${inC(today)?dayDone(today):'—'}<small>${inC(today)?'/'+n:''}</small></b></div>
   <div class="say ${av&&!over()?'hot':''}">${say}</div>`;
@@ -326,11 +323,11 @@ function tSum(){
   const no=S.cycles.indexOf(C)+1;let h='';
   if(closing){
     const keep=C.tasks.filter(t=>!(t.k==='once'&&complete(t))),doneOnce=C.tasks.filter(t=>t.k==='once'&&complete(t));
-    h+=`<div class="close"><div class="ttl">Итоги спринта №${no}: ${pct(C)}%</div>
-    <p class="mut" style="font-size:13px;margin:0 0 10px">Разовых дел сделано: ${doneOnce.length}. Отметь, что берёшь в спринт №${no+1}. Несделанные разовые дела получат пометку о переносе.</p>
+    h+=`<div class="close"><div class="ttl">Итоги спринта ${no}</div><p style="margin:0 0 6px">Сделано ${prog(C).a} из ${prog(C).b}</p>
+    <p class="mut" style="font-size:13px;margin:0 0 10px">Разовых дел сделано: ${doneOnce.length}. Отметь, что берёшь в спринт ${no+1}. Несделанные разовые дела получат пометку о переносе.</p>
     ${keep.map(t=>`<label class="ck"><input type="checkbox" data-carry="${t.id}" checked><span>${esc(t.t)} <small class="mut">· ${t.k==='once'?'один раз':t.k==='daily'?'каждый день':t.n+' р. за спринт'}${carryTxt(t)}</small></span></label>`).join('')}
     ${(S.next||[]).map(t=>`<label class="ck"><input type="checkbox" checked disabled><span>${esc(t.t)} <small class="mut">· отложено заранее</small></span></label>`).join('')}
-    <div class="row set" style="margin-top:14px"><label>Длина <input type="number" id="nlen" min="1" max="60" value="${S.len||7}"> дн.</label><button class="btn fill" data-a="newsprint">Начать спринт №${no+1}</button><button class="btn" data-a="cancelclose">Отмена</button></div></div>`;
+    <div class="row set" style="margin-top:14px"><label>Длина <input type="number" id="nlen" min="1" max="60" value="${S.len||7}"> дн.</label><button class="btn fill" data-a="newsprint">Начать спринт ${no+1}</button><button class="btn" data-a="cancelclose">Отмена</button></div></div>`;
   }
   const av=avoidList().slice(0,6);
   h+='<h3>Что не делаешь</h3>';
@@ -340,7 +337,7 @@ function tSum(){
     if(x.t.c)p.push(`<span class="hot">переносится ${x.t.c+1}-й спринт</span>`);
     return `<li><span class="n">${x.m||'—'}</span><div><b>${esc(x.t.t)}</b><small>${p.join(' · ')}</small></div></li>`}).join('')+'</ul>':'<p class="mut" style="margin:0 0 22px;font-size:15px">Пропусков и переносов нет.</p>';
   if((S.next||[]).length)h+=`<h3>Отложено на следующий спринт</h3><ul class="nx">${S.next.map(t=>`<li><span>${esc(t.t)} <small>· ${t.k==='daily'?'каждый день':t.k==='n'?t.n+' р. за спринт':'один раз'}</small></span><button data-a="tocur" data-t="${t.id}">В этот</button><button class="x" data-a="ndel" data-t="${t.id}" aria-label="Удалить">×</button></li>`).join('')}</ul>`;
-  h+='<h3>История</h3><div class="hist">'+S.cycles.map((c,i)=>({c,i,p:c.closed&&c.sum?c.sum.p:pct(c)})).reverse().map(r=>`<div class="hr ${r.c.closed?'':'cur'}"><span>№${r.i+1} · ${range(r.c.start,r.c.len)}${r.c.closed?'':' <span class="mut">идёт</span>'}</span><div class="b"><i style="width:${r.p}%"></i></div><span class="num">${r.p}%</span></div>`).join('')+'</div>';
+  h+='<h3>История</h3><div class="hist">'+S.cycles.map((c,i)=>{const g=c.closed&&c.sum&&c.sum.b!=null?c.sum:prog(c);return{c,i,g,p:g.b?Math.round(100*g.a/g.b):0}}).reverse().map(r=>`<div class="hr ${r.c.closed?'':'cur'}"><span>Спринт ${r.i+1} · ${range(r.c.start,r.c.len)}${r.c.closed?'':' <span class="mut">идёт</span>'}</span><div class="b"><i style="width:${r.p}%"></i></div><span class="num">${r.g.a}/${r.g.b}</span></div>`).join('')+'</div>';
   h+=`<h3>Настройки</h3><div class="row set"><label>Длина спринта <input type="number" id="slen" min="1" max="60" value="${S.len||7}"> дн.</label><label>Текущий <input type="number" id="clen" min="1" max="60" value="${C.len}"> дн.</label></div>
   <div class="row" style="margin-top:12px">${over()||closing?'':'<button class="btn" data-a="openclose">Завершить спринт досрочно</button>'}<button class="btn" data-a="copy">Скопировать данные</button><button class="btn" data-a="imp">Вставить данные</button></div>
   ${showImp?`<div style="margin-top:12px"><textarea id="impt" rows="5" placeholder="Вставь сюда скопированные данные"></textarea><div class="row" style="margin-top:8px"><button class="btn fill" data-a="impgo">Загрузить</button><button class="btn" data-a="imp">Отмена</button></div></div>`:''}`;
@@ -383,10 +380,10 @@ document.addEventListener('click',e=>{
     const carry=new Set([...document.querySelectorAll('[data-carry]:checked')].map(x=>x.dataset.carry));
     const L=Math.max(1,Math.min(60,+$('nlen').value||7));
     if(!over())C.len=Math.max(1,idx());
-    C.sum={p:pct(C),tot:C.tasks.length};C.closed=true;
+    C.sum={...prog(C),tot:C.tasks.length};C.closed=true;
     const tasks=C.tasks.filter(t=>carry.has(t.id)).map(t=>({id:uid(),t:t.t,k:t.k,n:t.n,c:t.k==='once'?(t.c||0)+1:0,m:{}})).concat((S.next||[]).map(t=>({...t,id:uid(),m:{}})));
     S.next=[];S.len=L;S.cycles.push({id:uid(),start:today,len:L,closed:false,tasks});
-    C=cur();closing=false;sel=today;tab='day';save();all();window.scrollTo({top:0,behavior:'smooth'});toast(`Спринт №${S.cycles.length} начался`);return}
+    C=cur();closing=false;sel=today;tab='day';save();all();window.scrollTo({top:0,behavior:'smooth'});toast(`Спринт ${S.cycles.length} начался`);return}
   if(a==='clear'){S={v:1,rev:(S.rev||0)+1,len:7,next:[],cycles:[{id:uid(),start:today,len:7,closed:false,tasks:[]}]};C=cur();sel=today;editId=null;closing=false;save();all();return}
   if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Данные скопированы')).catch(()=>toast('Браузер не дал скопировать'));return}
   if(a==='imp'){showImp=!showImp;all();if(showImp)$('impt').focus();return}
