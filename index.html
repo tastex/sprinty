@@ -270,7 +270,7 @@ function head(){
   const y=add(today,-1),inC=d=>d>=C.start&&d<=lastDay();
   const av=avoidList()[0];
   const say=over()?'Пора подвести итоги и начать следующий':av?`Дольше всего откладываешь: ${esc(av.t.t)}`:n?'Пока ничего не откладываешь':'Добавь дела на этот спринт';
-  $('head').innerHTML=`<div class="big">Спринт ${no}</div>
+  $('head').innerHTML=`<div class="big">${esc(nm(C))}</div>
   <div class="sub">${range(C.start,C.len)} · ${st}</div>
   <div class="col y"><span>Вчера</span><b>${inC(y)?dayDone(y):'—'}<small>${inC(y)?'/'+n:''}</small></b></div>
   <div class="col"><span>Сегодня</span><b>${inC(today)?dayDone(today):'—'}<small>${inC(today)?'/'+n:''}</small></b></div>
@@ -323,11 +323,11 @@ function tSum(){
   const no=S.cycles.indexOf(C)+1;let h='';
   if(closing){
     const keep=C.tasks.filter(t=>!(t.k==='once'&&complete(t))),doneOnce=C.tasks.filter(t=>t.k==='once'&&complete(t));
-    h+=`<div class="close"><div class="ttl">Итоги спринта ${no}</div><p style="margin:0 0 6px">Сделано ${prog(C).a} из ${prog(C).b}</p>
+    h+=`<div class="close"><div class="ttl">Итоги: ${esc(nm(C))}</div><p style="margin:0 0 6px">Сделано ${prog(C).a} из ${prog(C).b}</p>
     <p class="mut" style="font-size:13px;margin:0 0 10px">Разовых дел сделано: ${doneOnce.length}. Отметь, что берёшь в спринт ${no+1}. Несделанные разовые дела получат пометку о переносе.</p>
     ${keep.map(t=>`<label class="ck"><input type="checkbox" data-carry="${t.id}" checked><span>${esc(t.t)} <small class="mut">· ${t.k==='once'?'один раз':t.k==='daily'?'каждый день':t.n+' р. за спринт'}${carryTxt(t)}</small></span></label>`).join('')}
     ${(S.next||[]).map(t=>`<label class="ck"><input type="checkbox" checked disabled><span>${esc(t.t)} <small class="mut">· отложено заранее</small></span></label>`).join('')}
-    <div class="row set" style="margin-top:14px"><label>Длина <input type="number" id="nlen" min="1" max="60" value="${S.len||7}"> дн.</label><button class="btn fill" data-a="newsprint">Начать спринт ${no+1}</button><button class="btn" data-a="cancelclose">Отмена</button></div></div>`;
+    <div class="row set" style="margin-top:14px"><label>Название следующего <input type="text" id="nname" placeholder="Спринт ${no+1}" style="width:180px"></label><label>Длина <input type="number" id="nlen" min="1" max="60" value="${S.len||7}"> дн.</label><button class="btn fill" data-a="newsprint">Начать спринт ${no+1}</button><button class="btn" data-a="cancelclose">Отмена</button></div></div>`;
   }
   const av=avoidList().slice(0,6);
   h+='<h3>Что не делаешь</h3>';
@@ -337,8 +337,8 @@ function tSum(){
     if(x.t.c)p.push(`<span class="hot">переносится ${x.t.c+1}-й спринт</span>`);
     return `<li><span class="n">${x.m||'—'}</span><div><b>${esc(x.t.t)}</b><small>${p.join(' · ')}</small></div></li>`}).join('')+'</ul>':'<p class="mut" style="margin:0 0 22px;font-size:15px">Пропусков и переносов нет.</p>';
   if((S.next||[]).length)h+=`<h3>Отложено на следующий спринт</h3><ul class="nx">${S.next.map(t=>`<li><span>${esc(t.t)} <small>· ${t.k==='daily'?'каждый день':t.k==='n'?t.n+' р. за спринт':'один раз'}</small></span><button data-a="tocur" data-t="${t.id}">В этот</button><button class="x" data-a="ndel" data-t="${t.id}" aria-label="Удалить">×</button></li>`).join('')}</ul>`;
-  h+='<h3>История</h3><div class="hist">'+S.cycles.map((c,i)=>{const g=c.closed&&c.sum&&c.sum.b!=null?c.sum:prog(c);return{c,i,g,p:g.b?Math.round(100*g.a/g.b):0}}).reverse().map(r=>`<div class="hr ${r.c.closed?'':'cur'}"><span>Спринт ${r.i+1} · ${range(r.c.start,r.c.len)}${r.c.closed?'':' <span class="mut">идёт</span>'}</span><div class="b"><i style="width:${r.p}%"></i></div><span class="num">${r.g.a}/${r.g.b}</span></div>`).join('')+'</div>';
-  h+=`<h3>Настройки</h3><div class="row set"><label>Длина спринта <input type="number" id="slen" min="1" max="60" value="${S.len||7}"> дн.</label><label>Текущий <input type="number" id="clen" min="1" max="60" value="${C.len}"> дн.</label></div>
+  h+='<h3>История</h3><div class="hist">'+S.cycles.map((c,i)=>{const g=c.closed&&c.sum&&c.sum.b!=null?c.sum:prog(c);return{c,i,g,p:g.b?Math.round(100*g.a/g.b):0}}).reverse().map(r=>`<div class="hr ${r.c.closed?'':'cur'}"><span>${esc(nm(r.c))} · ${range(r.c.start,r.c.len)}${r.c.closed?'':' <span class="mut">идёт</span>'}</span><div class="b"><i style="width:${r.p}%"></i></div><span class="num">${r.g.a}/${r.g.b}</span></div>`).join('')+'</div>';
+  h+=`<h3>Настройки</h3><div class="row set" style="margin-bottom:12px"><label>Название спринта <input type="text" id="cname" value="${esc(C.name||'')}" placeholder="Спринт ${no}" style="width:200px" enterkeyhint="done"></label></div><div class="row set"><label>Длина спринта <input type="number" id="slen" min="1" max="60" value="${S.len||7}"> дн.</label><label>Текущий <input type="number" id="clen" min="1" max="60" value="${C.len}"> дн.</label></div>
   <div class="row" style="margin-top:12px">${over()||closing?'':'<button class="btn" data-a="openclose">Завершить спринт досрочно</button>'}<button class="btn" data-a="copy">Скопировать данные</button><button class="btn" data-a="imp">Вставить данные</button></div>
   ${showImp?`<div style="margin-top:12px"><textarea id="impt" rows="5" placeholder="Вставь сюда скопированные данные"></textarea><div class="row" style="margin-top:8px"><button class="btn fill" data-a="impgo">Загрузить</button><button class="btn" data-a="imp">Отмена</button></div></div>`:''}`;
   $('t-sum').innerHTML=h;
@@ -353,13 +353,17 @@ function all(){
 }
 const T=id=>C.tasks.find(t=>t.id===id);
 function setTab(t){tab=t;try{localStorage.setItem('sprinty-tab',t)}catch(e){}all()}
-function openAdd(){document.body.classList.add('open');setTimeout(()=>$('at').focus(),50)}
+function openAdd(){document.body.classList.add('open');const i=$('at');void i.offsetWidth;i.focus({preventScroll:true})}
+const nm=c=>c.name||`Спринт ${S.cycles.indexOf(c)+1}`;
+// кнопки в панели не забирают фокус у поля: клавиатура остаётся открытой
+$('addf').addEventListener('mousedown',e=>{if(e.target.closest('button')&&!e.target.closest('[data-a="addclose"]'))e.preventDefault()});
+$('addf').addEventListener('pointerdown',e=>{if(e.target.closest('button')&&!e.target.closest('[data-a="addclose"]'))e.preventDefault()});
 function closeAdd(){document.body.classList.remove('open')}
 
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);return}
-  const kb=e.target.closest('[data-k]');if(kb){addK=kb.dataset.k;for(const b of $('akseg').children)b.setAttribute('aria-pressed',b===kb);$('anw').hidden=addK!=='n';return}
-  const wb=e.target.closest('[data-w]');if(wb){addW=wb.dataset.w;for(const b of $('awseg').children)b.setAttribute('aria-pressed',b===wb);return}
+  const kb=e.target.closest('[data-k]');if(kb){addK=kb.dataset.k;for(const b of $('akseg').children)b.setAttribute('aria-pressed',b===kb);$('anw').hidden=addK!=='n';if(addK!=='n')$('at').focus({preventScroll:true});return}
+  const wb=e.target.closest('[data-w]');if(wb){addW=wb.dataset.w;for(const b of $('awseg').children)b.setAttribute('aria-pressed',b===wb);$('at').focus({preventScroll:true});return}
   const ek=e.target.closest('[data-ek]');if(ek){for(const b of $('ekseg').children)b.setAttribute('aria-pressed',b===ek);$('en').hidden=ek.dataset.ek!=='n';return}
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,t=b.dataset.t?T(b.dataset.t):null;
@@ -382,8 +386,8 @@ document.addEventListener('click',e=>{
     if(!over())C.len=Math.max(1,idx());
     C.sum={...prog(C),tot:C.tasks.length};C.closed=true;
     const tasks=C.tasks.filter(t=>carry.has(t.id)).map(t=>({id:uid(),t:t.t,k:t.k,n:t.n,c:t.k==='once'?(t.c||0)+1:0,m:{}})).concat((S.next||[]).map(t=>({...t,id:uid(),m:{}})));
-    S.next=[];S.len=L;S.cycles.push({id:uid(),start:today,len:L,closed:false,tasks});
-    C=cur();closing=false;sel=today;tab='day';save();all();window.scrollTo({top:0,behavior:'smooth'});toast(`Спринт ${S.cycles.length} начался`);return}
+    S.next=[];S.len=L;const nn=$('nname').value.trim();S.cycles.push({id:uid(),start:today,len:L,closed:false,tasks,...(nn?{name:nn}:{})});
+    C=cur();closing=false;sel=today;tab='day';save();all();window.scrollTo({top:0,behavior:'smooth'});toast(`${nm(C)}: поехали`);return}
   if(a==='clear'){S={v:1,rev:(S.rev||0)+1,len:7,next:[],cycles:[{id:uid(),start:today,len:7,closed:false,tasks:[]}]};C=cur();sel=today;editId=null;closing=false;save();all();return}
   if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Данные скопированы')).catch(()=>toast('Браузер не дал скопировать'));return}
   if(a==='imp'){showImp=!showImp;all();if(showImp)$('impt').focus();return}
@@ -391,6 +395,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='slen'){S.len=Math.max(1,Math.min(60,+e.target.value||7));save()}
+  if(e.target.id==='cname'){const v=e.target.value.trim().slice(0,60);if(v)C.name=v;else delete C.name;save();all();toast('Название сохранено')}
   if(e.target.id==='clen'){C.len=Math.max(1,Math.min(60,+e.target.value||C.len));save();all()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdd()});
