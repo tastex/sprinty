@@ -1,5 +1,5 @@
 // Спринты: всё работает офлайн; данные лежат в localStorage, сеть нужна только для обновлений.
-const CACHE = 'sprinty-v5';
+const CACHE = 'sprinty-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
   './fonts/unbounded-cyr.woff2', './fonts/unbounded-lat.woff2', './fonts/golos-cyr.woff2', './fonts/golos-lat.woff2', './fonts/golos-latext.woff2'];
 

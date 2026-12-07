@@ -248,40 +248,44 @@ function cur(){
   return c;
 }
 let C=cur();
-const target=t=>t.k==='daily'?C.len:t.k==='n'?t.n:1;
-const tgt=(t,c)=>t.k==='daily'?c.len:t.k==='n'?t.n:1;
-const cnt=(t,v,before)=>Object.entries(t.m||{}).filter(([d,x])=>x===v&&(!before||d<before)).length;
-const complete=t=>t.k!=='daily'&&cnt(t,'d')>=target(t);
+// t.end — последний день законченного ежедневного дела: после него дело не ждёт отметок и не считается пропущенным
+const live=(t,d)=>!t.end||d<=t.end;
+const tgt=(t,c)=>t.k==='daily'?(t.end?Math.max(0,Math.min(c.len,diff(c.start,t.end)+1)):c.len):t.k==='n'?t.n:1;
+const target=t=>tgt(t,C);
+const cnt=(t,v,before)=>Object.entries(t.m||{}).filter(([d,x])=>x===v&&live(t,d)&&(!before||d<before)).length;
+const complete=t=>!!t.end||t.k!=='daily'&&cnt(t,'d')>=target(t);
+const AVOID_MIN=4; // «Дольше всего откладываешь» появляется, когда дело пропущено хотя бы 4 дня (или уже переносилось из прошлого спринта)
+const dm=s=>`${pd(s).getDate()} ${MON[pd(s).getMonth()]}`;
 function prog(c){let a=0,b=0;for(const t of c.tasks){const g=tgt(t,c);a+=Math.min(cnt(t,'d'),g);b+=g}return{a,b}}
 function pct(c){let a=0,b=0;for(const t of c.tasks){const g=tgt(t,c);a+=Math.min(cnt(t,'d'),g);b+=g}return b?Math.round(100*a/b):0}
-function kindTxt(t){const d=cnt(t,'d');return t.k==='daily'?`каждый день · ${d} из ${C.len}`:t.k==='n'?`${t.n} ${plural(t.n,'раз','раза','раз')} за спринт · ${d} из ${t.n}`:'один раз'}
+function kindTxt(t){const d=cnt(t,'d');return t.k==='daily'?(t.end?`закончено ${dm(t.end)} · ${d} из ${target(t)}`:`каждый день · ${d} из ${C.len}`):t.k==='n'?`${t.n} ${plural(t.n,'раз','раза','раз')} за спринт · ${d} из ${t.n}`:'один раз'}
 const carryTxt=t=>t.c?` · <span class="c">${t.c+1}-й спринт подряд</span>`:'';
 const days=()=>Array.from({length:C.len},(_,i)=>add(C.start,i));
 const idx=()=>diff(C.start,today);
 const over=()=>idx()>=C.len;
 const lastDay=()=>add(C.start,C.len-1);
 function defSel(){const i=idx();return i<0?C.start:i>=C.len?lastDay():today}
-const dayDone=d=>C.tasks.filter(t=>t.m&&t.m[d]==='d').length;
-const dayMiss=d=>C.tasks.filter(t=>t.m&&t.m[d]==='m').length;
+const dayDone=d=>C.tasks.filter(t=>live(t,d)&&t.m&&t.m[d]==='d').length;
+const dayMiss=d=>C.tasks.filter(t=>live(t,d)&&t.m&&t.m[d]==='m').length;
+const dayOn=d=>C.tasks.filter(t=>live(t,d)).length;
 function avoidList(){return C.tasks.map(t=>{const m=cnt(t,'m'),d=cnt(t,'d'),done=complete(t);return{t,m,d,done,s:done?0:m+(t.c||0)*3}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
 
 function head(){
   const i=idx(),no=S.cycles.indexOf(C)+1,n=C.tasks.length;
   const st=over()?'спринт закончился':i<0?'ещё не начался':`день ${i+1} из ${C.len}`;
   const y=add(today,-1),inC=d=>d>=C.start&&d<=lastDay();
-  const av=avoidList()[0];
+  const av=avoidList().find(x=>x.m>=AVOID_MIN||x.t.c);
   const say=over()?'Пора подвести итоги и начать следующий':av?`Дольше всего откладываешь: ${esc(av.t.t)}`:n?'Пока ничего не откладываешь':'Добавь дела на этот спринт';
   $('head').innerHTML=`<div class="big">${esc(nm(C))}</div>
   <div class="sub">${range(C.start,C.len)} · ${st}</div>
-  <div class="col y"><span>Вчера</span><b>${inC(y)?dayDone(y):'—'}<small>${inC(y)?'/'+n:''}</small></b></div>
-  <div class="col"><span>Сегодня</span><b>${inC(today)?dayDone(today):'—'}<small>${inC(today)?'/'+n:''}</small></b></div>
+  <div class="col y"><span>Вчера</span><b>${inC(y)?dayDone(y):'—'}<small>${inC(y)?'/'+dayOn(y):''}</small></b></div>
+  <div class="col"><span>Сегодня</span><b>${inC(today)?dayDone(today):'—'}<small>${inC(today)?'/'+dayOn(today):''}</small></b></div>
   <div class="say ${av&&!over()?'hot':''}">${say}</div>`;
   $('sample').hidden=!S.sample;
 }
 
 function strip(){
-  const n=C.tasks.length||1;
-  $('strip').innerHTML=days().map(d=>{const fut=d>today,dn=dayDone(d),ms=dayMiss(d),h=fut?0:Math.round(dn/n*100);
+  $('strip').innerHTML=days().map(d=>{const fut=d>today,dn=dayDone(d),ms=dayMiss(d),h=fut?0:Math.round(dn/(dayOn(d)||1)*100);
     return `<button data-a="day" data-d="${d}" class="${d===sel?'sel':''} ${fut?'fut':''} ${d===today?'today':''}" ${fut?'disabled':''} aria-label="${pd(d).getDate()} ${MON[pd(d).getMonth()]}: сделано ${dn}, не сделано ${ms}" aria-pressed="${d===sel}">
     ${fut?'':`<span class="miss">${'<i></i>'.repeat(Math.min(ms,8))}</span><span class="bar ${dn?'':'zero'}" style="height:calc((100% - 62px) * ${h/100})"></span>`}
     <span class="lab">${DOW[pd(d).getDay()]}<b>${pd(d).getDate()}</b></span></button>`}).join('');
@@ -293,18 +297,18 @@ function tDay(){
   const lbl=(d===today?'Сегодня, ':d===add(today,-1)?'Вчера, ':'')+`${d===today||d===add(today,-1)?DOWF[pd(d).getDay()].toLowerCase():DOWF[pd(d).getDay()]}, ${pd(d).getDate()} ${MON[pd(d).getMonth()]}`;
   let h='';
   if(over()&&!closing)h+=`<div class="note" style="margin-bottom:12px">Спринт закончился ${pd(lastDay()).getDate()} ${MON[pd(lastDay()).getMonth()]}.<button data-a="openclose">Подвести итоги</button></div>`;
-  const un=days().filter(x=>x<=today&&x!==sel&&C.tasks.length&&!C.tasks.some(t=>t.m&&t.m[x]));
+  const un=days().filter(x=>x<=today&&x!==sel&&dayOn(x)&&!C.tasks.some(t=>live(t,x)&&t.m&&t.m[x]));
   if(un.length)h+=`<div class="note" style="margin-bottom:12px">Не отмечены: ${un.map(x=>`<button data-a="day" data-d="${x}">${DOW[pd(x).getDay()]} ${pd(x).getDate()}</button>`).join('')}</div>`;
   if(!C.tasks.length){$('t-day').innerHTML=h+`<div class="empty">В этом спринте пока нет дел.<br><button class="btn fill" data-a="addopen">Добавить дело</button></div>`;return}
-  const marked=C.tasks.filter(t=>t.m&&t.m[d]).length;
-  h+=`<div class="dayh"><b>${lbl}</b><span>отмечено ${marked} из ${C.tasks.length}</span></div><div class="list" style="margin-top:8px">`;
+  const marked=C.tasks.filter(t=>live(t,d)&&t.m&&t.m[d]).length;
+  h+=`<div class="dayh"><b>${lbl}</b><span>отмечено ${marked} из ${dayOn(d)}</span></div><div class="list" style="margin-top:8px">`;
   h+=C.tasks.map(t=>{
-    const v=t.m&&t.m[d],doneBefore=t.k!=='daily'&&cnt(t,'d',d)>=target(t);
+    const v=t.m&&t.m[d],off=!live(t,d),doneBefore=off||t.k!=='daily'&&cnt(t,'d',d)>=target(t);
     let r=`<div class="task ${doneBefore?'dim':''}"><div class="tr"><div class="tt"><b>${esc(t.t)}</b><small>${kindTxt(t)}${carryTxt(t)}</small></div>`;
-    r+=doneBefore?`<span class="donet">готово</span>`:`<div class="seg mk" role="group" aria-label="${esc(t.t)}"><button class="ok" data-a="mark" data-t="${t.id}" data-v="d" aria-pressed="${v==='d'}" aria-label="Сделал">${CHECK}</button><button class="no" data-a="mark" data-t="${t.id}" data-v="m" aria-pressed="${v==='m'}" aria-label="Не сделал">н</button></div>`;
+    r+=doneBefore?`<span class="donet">${off?'закончено':'готово'}</span>`:`<div class="seg mk" role="group" aria-label="${esc(t.t)}"><button class="ok" data-a="mark" data-t="${t.id}" data-v="d" aria-pressed="${v==='d'}" aria-label="Сделал">${CHECK}</button><button class="no" data-a="mark" data-t="${t.id}" data-v="m" aria-pressed="${v==='m'}" aria-label="Не сделал">н</button></div>`;
     r+=`<button class="more" data-a="edit" data-t="${t.id}" aria-label="Изменить" aria-expanded="${editId===t.id}">⋯</button></div>`;
     if(editId===t.id)r+=`<div class="ed"><input type="text" id="et" value="${esc(t.t)}" aria-label="Название"><div class="seg" id="ekseg">${['once','daily','n'].map(k=>`<button type="button" data-ek="${k}" aria-pressed="${t.k===k}">${k==='once'?'Один раз':k==='daily'?'Каждый день':'N раз'}</button>`).join('')}</div><input type="number" id="en" min="1" max="60" value="${t.n||3}" aria-label="Сколько раз за спринт" ${t.k==='n'?'':'hidden'}>
-    <div class="row" style="flex-basis:100%"><button class="btn fill" data-a="esave" data-t="${t.id}">Сохранить</button><button class="btn" data-a="tonext" data-t="${t.id}">В следующий спринт</button><button class="btn hot" data-a="del" data-t="${t.id}">${delArm===t.id?'Точно удалить?':'Удалить'}</button></div></div>`;
+    <div class="row" style="flex-basis:100%"><button class="btn fill" data-a="esave" data-t="${t.id}">Сохранить</button>${t.k==='daily'?(t.end?`<button class="btn" data-a="unend" data-t="${t.id}">Вернуть в ежедневные</button>`:`<button class="btn" data-a="end" data-t="${t.id}">Закончить</button>`):''}<button class="btn" data-a="tonext" data-t="${t.id}">В следующий спринт</button><button class="btn hot" data-a="del" data-t="${t.id}">${delArm===t.id?'Точно удалить?':'Удалить'}</button></div></div>`;
     return r+'</div>';
   }).join('')+'</div>';
   $('t-day').innerHTML=h;
@@ -314,16 +318,16 @@ function tLog(){
   if(!C.tasks.length){$('t-log').innerHTML='<div class="empty">Журнал пуст</div>';return}
   const ds_=days();
   let h='<div class="scroll"><table class="grid"><thead><tr><th></th>'+ds_.map(d=>`<th class="${d===today?'today':''}">${DOW[pd(d).getDay()]}<b>${pd(d).getDate()}</b></th>`).join('')+'<th></th></tr></thead><tbody>';
-  h+=C.tasks.map(t=>'<tr><td class="nm">'+esc(t.t)+'</td>'+ds_.map(d=>{const v=t.m&&t.m[d],fut=d>today;
+  h+=C.tasks.map(t=>'<tr><td class="nm">'+esc(t.t)+(t.end?' <small class="mut">· закончено</small>':'')+'</td>'+ds_.map(d=>{const v=t.m&&t.m[d],fut=d>today||!live(t,d);
     return `<td class="cl ${v==='d'?'d':v==='m'?'m':''} ${fut?'fut':''} ${d===today?'tod':''}">${fut?'':`<button data-a="cell" data-t="${t.id}" data-d="${d}" aria-label="${esc(t.t)}, ${pd(d).getDate()}: ${v==='d'?'сделано':v==='m'?'не сделано':'нет отметки'}">${v==='d'?CHECK:v==='m'?'н':''}</button>`}</td>`}).join('')+
     `<td class="sc">${Math.min(cnt(t,'d'),target(t))}/${target(t)}</td></tr>`).join('');
-  $('t-log').innerHTML=h+'</tbody></table></div><p class="legend">Тап по клетке: пусто → сделал → не сделал → пусто.</p>';
+  $('t-log').innerHTML=h+'</tbody></table></div><p class="legend">Тап по клетке: пусто → сделал → не сделал → пусто. Законченные ежедневные дела после последнего дня не отмечаются.</p>';
 }
 
 function tSum(){
   const no=S.cycles.indexOf(C)+1;let h='';
   if(closing){
-    const keep=C.tasks.filter(t=>!(t.k==='once'&&complete(t))),doneOnce=C.tasks.filter(t=>t.k==='once'&&complete(t));
+    const keep=C.tasks.filter(t=>!t.end&&!(t.k==='once'&&complete(t))),doneOnce=C.tasks.filter(t=>t.k==='once'&&complete(t));
     h+=`<div class="close"><div class="ttl">Итоги: ${esc(nm(C))}</div><p style="margin:0 0 6px">Сделано ${prog(C).a} из ${prog(C).b}</p>
     <p class="mut" style="font-size:13px;margin:0 0 10px">Разовых дел сделано: ${doneOnce.length}. Отметь, что берёшь в спринт ${no+1}. Несделанные разовые дела получат пометку о переносе.</p>
     ${keep.map(t=>`<label class="ck"><input type="checkbox" data-carry="${t.id}" checked><span>${esc(t.t)} <small class="mut">· ${t.k==='once'?'один раз':t.k==='daily'?'каждый день':t.n+' р. за спринт'}${carryTxt(t)}</small></span></label>`).join('')}
@@ -339,7 +343,7 @@ function tSum(){
     return `<li><span class="n">${x.m||'—'}</span><div><b>${esc(x.t.t)}</b><small>${p.join(' · ')}</small></div></li>`}).join('')+'</ul>':'<p class="mut" style="margin:0 0 22px;font-size:15px">Пропусков и переносов нет.</p>';
   if((S.next||[]).length)h+=`<h3>Отложено на следующий спринт</h3><ul class="nx">${S.next.map(t=>`<li><span>${esc(t.t)} <small>· ${t.k==='daily'?'каждый день':t.k==='n'?t.n+' р. за спринт':'один раз'}</small></span><button data-a="tocur" data-t="${t.id}">В этот</button><button class="x" data-a="ndel" data-t="${t.id}" aria-label="Удалить">×</button></li>`).join('')}</ul>`;
   h+='<h3>История</h3><div class="hist">'+S.cycles.map((c,i)=>{const g=c.closed&&c.sum&&c.sum.b!=null?c.sum:prog(c);return{c,i,g,p:g.b?Math.round(100*g.a/g.b):0}}).reverse().map(r=>`<div class="hr ${r.c.closed?'':'cur'}"><span>${esc(nm(r.c))} · ${range(r.c.start,r.c.len)}${r.c.closed?'':' <span class="mut">идёт</span>'}</span><div class="b"><i style="width:${r.p}%"></i></div><span class="num">${r.g.a}/${r.g.b}</span></div>`).join('')+'</div>';
-  h+=`<h3>Настройки</h3><div class="row set" style="margin-bottom:12px"><label>Название спринта <input type="text" id="cname" value="${esc(C.name||'')}" placeholder="Спринт ${no}" style="width:200px" enterkeyhint="done"></label></div><div class="row set"><label>Длина спринта <input type="number" id="slen" min="1" max="60" value="${S.len||7}"> дн.</label><label>Текущий <input type="number" id="clen" min="1" max="60" value="${C.len}"> дн.</label></div>
+  h+=`<h3>Настройки</h3><div class="row set" style="margin-bottom:12px"><label>Название спринта <input type="text" id="cname" value="${esc(C.name||'')}" placeholder="Спринт ${no}" style="width:200px" enterkeyhint="done"></label></div><div class="row set"><label>Длина новых спринтов <input type="number" id="slen" min="1" max="60" value="${S.len||7}"> дн.</label><label>Длина этого спринта <input type="number" id="clen" min="1" max="60" value="${C.len}"> дн.</label></div>
   <div class="row" style="margin-top:12px">${over()||closing?'':'<button class="btn" data-a="openclose">Завершить спринт досрочно</button>'}<button class="btn" data-a="copy">Скопировать данные</button><button class="btn" data-a="imp">Вставить данные</button></div>
   ${showImp?`<div style="margin-top:12px"><textarea id="impt" rows="5" placeholder="Вставь сюда скопированные данные"></textarea><div class="row" style="margin-top:8px"><button class="btn fill" data-a="impgo">Загрузить</button><button class="btn" data-a="imp">Отмена</button></div></div>`:''}`;
   $('t-sum').innerHTML=h;
@@ -378,7 +382,9 @@ document.addEventListener('click',e=>{
   if(a==='mark'&&t){t.m=t.m||{};if(t.m[sel]===b.dataset.v)delete t.m[sel];else t.m[sel]=b.dataset.v;save();all();return}
   if(a==='cell'&&t){t.m=t.m||{};const d=b.dataset.d,v=t.m[d];if(!v)t.m[d]='d';else if(v==='d')t.m[d]='m';else delete t.m[d];save();all();return}
   if(a==='edit'){editId=editId===b.dataset.t?null:b.dataset.t;delArm=null;all();return}
-  if(a==='esave'&&t){const v=$('et').value.trim();if(v)t.t=v;const k=$('ekseg').querySelector('[aria-pressed="true"]');t.k=k?k.dataset.ek:t.k;t.n=Math.max(1,+$('en').value||1);editId=null;save();all();return}
+  if(a==='esave'&&t){const v=$('et').value.trim();if(v)t.t=v;const k=$('ekseg').querySelector('[aria-pressed="true"]');t.k=k?k.dataset.ek:t.k;if(t.k!=='daily')delete t.end;t.n=Math.max(1,+$('en').value||1);editId=null;save();all();return}
+  if(a==='end'&&t){t.end=sel;editId=null;save();all();toast(`Закончено: последний день — ${dm(sel)}`);return}
+  if(a==='unend'&&t){delete t.end;editId=null;save();all();toast('Снова каждый день');return}
   if(a==='tonext'&&t){C.tasks=C.tasks.filter(x=>x!==t);(S.next=S.next||[]).push({id:t.id,t:t.t,k:t.k,n:t.n,c:t.k==='once'?(t.c||0)+1:0});editId=null;save();all();toast('Перенесено в следующий спринт');return}
   if(a==='del'&&t){if(delArm!==t.id){delArm=t.id;all();return}C.tasks=C.tasks.filter(x=>x!==t);editId=null;delArm=null;save();all();toast('Удалено');return}
   if(a==='tocur'){const i=S.next.findIndex(x=>x.id===b.dataset.t);if(i>-1){const[x]=S.next.splice(i,1);C.tasks.push({...x,m:{}})}save();all();return}
