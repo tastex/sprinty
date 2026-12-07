@@ -289,7 +289,9 @@ function strip(){
     return `<button data-a="day" data-d="${d}" class="${d===sel?'sel':''} ${fut?'fut':''} ${d===today?'today':''}" ${fut?'disabled':''} aria-label="${pd(d).getDate()} ${MON[pd(d).getMonth()]}: сделано ${dn}, не сделано ${ms}" aria-pressed="${d===sel}">
     ${fut?'':`<span class="miss">${'<i></i>'.repeat(Math.min(ms,8))}</span><span class="bar ${dn?'':'zero'}" style="height:calc((100% - 62px) * ${h/100})"></span>`}
     <span class="lab">${DOW[pd(d).getDay()]}<b>${pd(d).getDate()}</b></span></button>`}).join('');
-  const s=$('strip').querySelector('.sel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
+  // прокручиваем только саму полосу по горизонтали: scrollIntoView дёргал бы и страницу вверх к полосе
+  const st=$('strip'),s=st.querySelector('.sel');
+  if(s){const l=s.offsetLeft,r=l+s.offsetWidth;if(l<st.scrollLeft)st.scrollLeft=l;else if(r>st.scrollLeft+st.clientWidth)st.scrollLeft=r-st.clientWidth}
 }
 
 function tDay(){
@@ -381,7 +383,7 @@ document.addEventListener('click',e=>{
   if(a==='addclose'){closeAdd();return}
   if(a==='mark'&&t){t.m=t.m||{};if(t.m[sel]===b.dataset.v)delete t.m[sel];else t.m[sel]=b.dataset.v;save();all();return}
   if(a==='cell'&&t){t.m=t.m||{};const d=b.dataset.d,v=t.m[d];if(!v)t.m[d]='d';else if(v==='d')t.m[d]='m';else delete t.m[d];save();all();return}
-  if(a==='edit'){editId=editId===b.dataset.t?null:b.dataset.t;delArm=null;all();return}
+  if(a==='edit'){editId=editId===b.dataset.t?null:b.dataset.t;delArm=null;all();const ed=editId&&$('t-day').querySelector('.ed');if(ed)ed.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='esave'&&t){const v=$('et').value.trim();if(v)t.t=v;const k=$('ekseg').querySelector('[aria-pressed="true"]');t.k=k?k.dataset.ek:t.k;if(t.k!=='daily')delete t.end;t.n=Math.max(1,+$('en').value||1);editId=null;save();all();return}
   if(a==='end'&&t){t.end=sel;editId=null;save();all();toast(`Закончено: последний день — ${dm(sel)}`);return}
   if(a==='unend'&&t){delete t.end;editId=null;save();all();toast('Снова каждый день');return}
