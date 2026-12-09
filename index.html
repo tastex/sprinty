@@ -188,10 +188,11 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;color:var(--fg);backgro
 </div>
 
 <style>
-.sheet-bg{position:fixed;inset:0;background:rgba(10,14,22,.32);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s ease}
+/* закрытый фон без цвета и скрыт: iOS Safari красит статус-бар по fixed-элементам у верхнего края и не учитывает opacity */
+.sheet-bg{position:fixed;inset:0;background:transparent;z-index:30;visibility:hidden;pointer-events:none;transition:background-color .2s ease,visibility 0s .2s}
 .sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:31;max-width:760px;margin:0 auto;background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.18);
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:grid;gap:12px}
-.open .sheet-bg{opacity:1;pointer-events:auto}.kbon .sheet{padding-bottom:14px;border-radius:18px 18px 0 0}
+.open .sheet-bg{background:rgba(10,14,22,.32);visibility:visible;pointer-events:auto;transition:background-color .2s ease}.kbon .sheet{padding-bottom:14px;border-radius:18px 18px 0 0}
 .open .sheet{transform:none;visibility:visible;transition:transform .25s ease}
 .sheet .hd{display:flex;justify-content:space-between;align-items:center}
 .sheet .hd b{font:700 18px var(--f-display);letter-spacing:-.02em}
